@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sokogate AI - Your AI Sales Agent for African Markets</title>
+  <meta name="description" content="Sokogate AI transforms your sales pipeline with intelligent lead generation, personalized outreach, and automated campaign management built for East African markets.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/css/design-tokens.css">
+  <link rel="stylesheet" href="/css/components.css">
+
+  <style>
+    /* ============================================
+       LANDING PAGE - REDESIGNED AESTHETIC
+       ============================================ */
+
+    :root {
+      --hero-bg: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+      --accent-light: rgba(14, 165, 233, 0.08);
+      --accent-blue: rgba(14, 165, 233, 0.15);
+      --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04),
+                     0 1px 2px rgba(15, 23, 42, 0.03);
+      --card-hover-shadow: 0 20px 40px rgba(15, 23, 42, 0.12),
+                           0 8px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    body {
+      background: var(--hero-bg);
+      overflow-x: hidden;
+    }
+
+    /* ============================================
+       NAVIGATION - Minimal & Refined
+       ============================================ */
+    .landing-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-6);
+      transition: box-shadow var(--duration-quick);
+    }
+
+    .landing-nav.scrolled {
+      box-shadow: var(--elevation-2);
+    }
+
+    .nav-container {
+      width: 100%;
+      max-width: var(--container-xl);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      text-decoration: none;
+      position: relative;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--gradient-primary);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: var(--glow-primary);
+      transition: transform var(--duration-quick) var(--ease-out-expo);
+    }
+
+    .nav-logo:hover .logo-icon {
+      transform: rotate(-5deg) scale(1.05);
+    }
+
+    .logo-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      font-weight: 700;
+      color: var(--color-slate-900);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    .logo-text span {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: none;
+      gap: var(--space-10);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-weight: 500;
+      color: var(--color-slate-600);
+      position: relative;
+      padding: var(--space-2) 0;
+      transition: color var(--duration-quick);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: var(--gradient-primary);
+      transition: width var(--duration-normal) var(--ease-out-expo);
+    }
+
+    .nav-links a:hover {
+      color: var(--color-slate-900);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+    }
+
+    .mobile-menu-btn {
+      display: flex;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-lg);
+      align-items: center;
+      justify-content: center;
+      color: var(--color-slate-600);
+      transition: all var(--duration-quick);
+    }
+
+    .mobile-menu-btn:hover {
+      background: var(--color-slate-100);
+      color: var(--color-slate-900);
+    }
+
+    @media (min-width: 768px) {
+      .nav-links { display: flex; }
+      .mobile-menu-btn { display: none; }
+    }
+
+    /* ============================================
+       HERO SECTION - Airy & Impactful
+       ============================================ */
+    .hero {
+      padding-top: calc(var(--header-height) + var(--space-16));
+      padding-bottom: var(--space-20);
+      background: var(--hero-bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      right: -10%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, var(--accent-light) 0%, transparent 70%);
+      pointer-events: none;
+      filter: blur(60px);
+      animation: floatGlow 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -20px) scale(1.1); }
+    }
+
+    .hero-container {
+      max-width: var(--container-xl);
+      margin: 0 auto;
+      padding: 0 var(--space-4);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-16);
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-container {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-20);
+      }
+    }
+
+    .hero-content {
+      color: var(--color-slate-900);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-5);
+      background: var(--color-primary-50);
+      border: 1.5px solid var(--color-primary-200);
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-primary-700);
+      letter-spacing: var(--tracking-wide);
+      animation: animate-in 0.6s var(--ease-out-expo);
+    }
+
+    .hero-badge svg {
+      width: 14px;
+      height: 14px;
+      color: var(--color-primary-500);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: var(--text-6xl);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: var(--tracking-tight);
+      color: var(--color-slate-900);
+      margin-bottom: var(--space-6);
+      animation: animate-in 0.6s var(--ease-out-expo) 0.1s backwards;
+    }
+
+    @media (min-width: 768px) {
+      .hero-title { font-size: var(--text-5xl); }
+    }
+
+    @media (min-width: 1024px) {
+      .hero-title { font-size: var(--text-6xl); }
+    }
+
+    .hero-title .brand-gradient {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .title-line {
+      display: block;
+    }
+
+    .hero-description {
+      font-size: var(--text-lg);
+      line-height: var(--leading-relaxed);
+      color: var(--color-slate-600);
+      margin-bottom: var(--space-8);
+      max-width: 540px;
+      animation: animate-in 0.6s var(--ease-out-expo) 0.2s backwards;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      animation: animate-in 0.6s var(--ease-out-expo) 0.3s backwards;
+    }
+
+    @media (min-width: 640px) {
+      .hero-cta {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .btn-xl {
+      padding: var(--space-5) var(--space-10);
+      font-size: var(--text-lg);
+      min-height: 64px;
+      border-radius: var(--radius-xl);
+    }
+
+    /* ============================================
+       HERO VISUAL - Refined Glassmorphism
+       ============================================ */
+    .hero-visual {
+      position: relative;
+      animation: animate-in 0.8s var(--ease-out-expo) 0.4s backwards;
+    }
+
+    .preview-card {
+      background: var(--color-surface-1);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-3xl);
+      padding: var(--space-6);
+      box-shadow: var(--card-hover-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--gradient-primary);
+    }
+
+    /* Chat mockup inside preview */
+    .chat-preview {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--color-border-light);
+    }
+
+    .preview-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-lg);
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: var(--text-xs);
+      box-shadow: var(--glow-primary);
+    }
+
+    .preview-info {
+      flex: 1;
+    }
+
+    .preview-title {
+      font-weight: 700;
+      font-size: var(--text-sm);
+      color: var(--color-slate-900);
+      margin-bottom: 2px;
+    }
+
+    .preview-status {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      color: var(--color-success-dark);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--color-success);
+      border-radius: var(--radius-full);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.2); }
+    }
+
+    .message-bubble {
+      padding: var(--space-4) var(--space-5);
+      border-radius: var(--radius-xl);
+      max-width: 85%;
+    }
+
+    .message.ai .message-bubble {
+      background: var(--color-slate-100);
+      color: var(--color-slate-900);
+      border-bottom-left-radius: var(--space-1);
+    }
+
+    .message.user .message-bubble {
+      background: var(--gradient-primary);
+      color: #ffffff;
+      align-self: flex-end;
+      border-bottom-right-radius: var(--space-1);
+      box-shadow: var(--glow-primary);
+    }
+
+    .message-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .message.ai .message-avatar {
+      background: var(--gradient-primary);
+      color: #fff;
+    }
+
+    .message.user .message-avatar {
+      background: var(--color-slate-700);
+      color: #fff;
+    }
+
+    /* ============================================
+       STATS BAR - Clean & Bento Grid
+       ============================================ */
+    .stats-bar {
+      background: var(--color-surface-1);
+      border-bottom: 1px solid var(--color-border);
+      padding: var(--space-12) 0;
+      position: relative;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      max-width: var(--container-xl);
+      margin: 0 auto;
+      padding: 0 var(--space-4);
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat-card {
+      background: var(--color-surface-1);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-6);
+      text-align: center;
+      transition: all var(--duration-base);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 4px;
+      background: var(--gradient-primary);
+      opacity: 0;
+      transition: opacity var(--duration-normal);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--card-hover-shadow);
+      border-color: var(--color-primary-200);
+    }
+
+    .stat-card:hover::before {
+      opacity: 1;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: var(--text-5xl);
+      font-weight: 800;
+      color: var(--color-primary-500);
+      letter-spacing: var(--tracking-tight);
+      line-height: 1;
+      margin-bottom: var(--space-2);
+    }
+
+    .stat-desc {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-slate-500);
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
+    }
+
+    /* ============================================
+       FEATURES GRID - Bento Style
+       ============================================ */
+    .features {
+      padding: var(--space-20) 0;
+      background: var(--color-surface-1);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto var(--space-16);
+    }
+
+    .section-label {
+      display: inline-block;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--color-primary-600);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-widest);
+      margin-bottom: var(--space-4);
+    }
+
+    .section-title {
+      font-size: var(--text-4xl);
+      color: var(--color-slate-900);
+      letter-spacing: var(--tracking-snug);
+      margin-bottom: var(--space-4);
+    }
+
+    .section-description {
+      font-size: var(--text-lg);
+      color: var(--color-slate-600);
+      line-height: var(--leading-relaxed);
+      margin: 0 auto;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+      max-width: var(--container-xl);
+      margin: 0 auto;
+      padding: 0 var(--space-4);
+    }
+
+    @media (min-width: 640px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .features-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .feature-card {
+      background: var(--color-surface-1);
+      border: 1px solid var(--color-slate-100);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-8);
+      transition: all var(--duration-base);
+      position: relative;
+      z-index: 1;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-2xl);
+      background: var(--gradient-primary);
+      opacity: 0;
+      z-index: -1;
+      transition: opacity var(--duration-normal);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--card-hover-shadow);
+      border-color: var(--color-primary-200);
+    }
+
+    .feature-card:hover::before {
+      opacity: 0.05;
+    }
+
+    .feature-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-xl);
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      margin-bottom: var(--space-5);
+      box-shadow: var(--glow-primary);
+      transition: transform var(--duration-base) var(--ease-out-expo);
+    }
+
+    .feature-card:hover .feature-icon {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    .feature-icon svg {
+      width: 28px;
+      height: 28px;
+      stroke-width: 2;
+    }
+
+    .feature-title {
+      font-size: var(--text-xl);
+      font-weight: 700;
+      color: var(--color-slate-900);
+      margin-bottom: var(--space-3);
+    }
+
+    .feature-description {
+      font-size: var(--text-base);
+      color: var(--color-slate-600);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-5);
+      flex: 1;
+    }
+
+    /* ============================================
+       TESTIMONIALS - Elegant Cards
+       ============================================ */
+    .testimonials {
+      padding: var(--space-20) 0;
+      background: var(--color-slate-50);
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+      max-width: var(--container-xl);
+      margin: 0 auto;
+      padding: 0 var(--space-4);
+    }
+
+    @media (min-width: 640px) {
+      .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .testimonials-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .testimonial-card {
+      background: var(--color-surface-1);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-8);
+      transition: all var(--duration-base);
+      position: relative;
+    }
+
+    .testimonial-card::before {
+      content: '"';
+      position: absolute;
+      top: var(--space-4);
+      left: var(--space-6);
+      font-family: var(--font-display);
+      font-size: 80px;
+      color: var(--color-primary-100);
+      line-height: 1;
+      opacity: 0.5;
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--card-hover-shadow);
+      border-color: var(--color-primary-200);
+    }
+
+    .testimonial-quote {
+      font-size: var(--text-base);
+      line-height: var(--leading-relaxed);
+      color: var(--color-slate-700);
+      margin-bottom: var(--space-6);
+      position: relative;
+      z-index: 1;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .author-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-lg);
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-surface-1);
+      font-weight: 700;
+      font-size: var(--text-sm);
+      box-shadow: var(--glow-primary);
+    }
+
+    .author-info {
+      flex: 1;
+    }
+
+    .author-name {
+      font-weight: 700;
+      font-size: var(--text-sm);
+      color: var(--color-slate-900);
+      margin-bottom: 2px;
+    }
+
+    .author-role {
+      font-size: var(--text-xs);
+      color: var(--color-slate-500);
+    }
+
+    .author-company {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      margin-top: var(--space-1);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--color-primary-600);
+    }
+
+    .author-company svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* ============================================
+       CTA SECTION - Minimal & Bold
+       ============================================ */
+    .cta-section {
+      padding: var(--space-20) 0;
+      background: var(--gradient-dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, var(--accent-blue) 0%, transparent 70%);
+      filter: blur(80px);
+      opacity: 0.4;
+      animation: floatGlow 10s ease-in-out infinite alternate;
+    }
+
+    .cta-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 var(--space-4);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-title {
+      font-size: var(--text-4xl);
+      color: var(--color-surface-1);
+      margin-bottom: var(--space-4);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    @media (min-width: 768px) {
+      .cta-title { font-size: var(--text-5xl); }
+    }
+
+    .cta-description {
+      font-size: var(--text-lg);
+      color: var(--color-slate-400);
+      margin-bottom: var(--space-8);
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      justify-content: center;
+      align-items: center;
+    }
+
+    @media (min-width: 640px) {
+      .cta-buttons {
+        flex-direction: row;
+      }
+    }
+
+    .btn-outline-light {
+      background: transparent;
+      color: var(--color-surface-1);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: var(--elevation-2);
+    }
+
+    /* ============================================
+       FOOTER - Clean & Professional
+       ============================================ */
+    .footer {
+      background: var(--color-slate-900);
+      color: var(--color-slate-400);
+      padding: var(--space-16) 0 var(--space-8);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-10);
+      max-width: var(--container-xl);
+      margin: 0 auto;
+      padding: 0 var(--space-4);
+    }
+
+    @media (min-width: 640px) {
+      .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+    }
+
+    .footer-brand .nav-logo {
+      color: var(--color-surface-1);
+      margin-bottom: var(--space-4);
+    }
+
+    .footer-brand p {
+      max-width: 300px;
+      line-height: var(--leading-relaxed);
+    }
+
+    .footer-title {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--color-surface-1);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wider);
+      margin-bottom: var(--space-4);
+    }
+
+    .footer-links {
+      list-style: none;
+    }
+
+    .footer-links li {
+      margin-bottom: var(--space-3);
+    }
+
+    .footer-links a {
+      color: var(--color-slate-400);
+      font-size: var(--text-sm);
+      transition: color var(--duration-quick);
+    }
+
+    .footer-links a:hover {
+      color: var(--color-surface-1);
+    }
+
+    .footer-bottom {
+      max-width: var(--container-xl);
+      margin: var(--space-12) auto 0;
+      padding: var(--space-6) var(--space-4);
+      border-top: 1px solid var(--color-slate-800);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+      text-align: center;
+    }
+
+    @media (min-width: 768px) {
+      .footer-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+      }
+    }
+
+    .footer-copyright {
+      font-size: var(--text-sm);
+      color: var(--color-slate-500);
+    }
+
+    .footer-legal a {
+      color: var(--color-slate-400);
+      font-size: var(--text-sm);
+    }
+
+    /* ============================================
+       MOBILE MENU - Polished Overlay
+       ============================================ */
+    .mobile-menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 998;
+      opacity: 0;
+      visibility: hidden;
+      transition: all var(--duration-normal);
+    }
+
+    .mobile-menu-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .mobile-menu {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--color-surface-1);
+      z-index: 999;
+      transform: translateX(-100%);
+      transition: transform var(--duration-normal) var(--ease-out-expo);
+      overflow-y: auto;
+      padding: var(--space-6);
+      box-shadow: var(--elevation-4);
+    }
+
+    .mobile-menu.open {
+      transform: translateX(0);
+    }
+
+    .mobile-nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .mobile-nav-link {
+      display: block;
+      padding: var(--space-4);
+      font-weight: 600;
+      color: var(--color-slate-700);
+      border-radius: var(--radius-lg);
+      transition: all var(--duration-quick);
+    }
+
+    .mobile-nav-link:hover {
+      background: var(--color-slate-100);
+      color: var(--color-primary-600);
+    }
+
+    /* ============================================
+       BOTTOM NAVIGATION - Modern & Glow
+       ============================================ */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--color-border);
+      z-index: 1000;
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (max-width: 1023px) {
+      .mobile-bottom-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .main-content {
+        padding-bottom: 60px;
+      }
+    }
+
+    .mobile-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-2);
+      color: var(--color-slate-400);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      text-decoration: none;
+      transition: color var(--duration-quick);
+    }
+
+    .mobile-nav-item.active {
+      color: var(--color-primary-600);
+    }
+
+    .mobile-nav-item.active svg {
+      color: var(--color-primary-500);
+    }
+
+    .mobile-nav-item svg {
+      width: 24px;
+      height: 24px;
+      transition: transform var(--duration-quick);
+    }
+
+    .mobile-nav-item:active svg {
+      transform: scale(0.9);
+    }
+
+    /* ============================================
+       SECTION SPACING - Generous
+       ============================================ */
+    .section {
+      padding: var(--space-20) 0;
+    }
+
+    .section--compact {
+      padding: var(--space-12) 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="landing-nav" id="navbar">
+    <div class="nav-container">
+      <a href="/" class="nav-logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="logo-text">Soko<span>gate</span></div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#testimonials">Testimonials</a></li>
+        <li><a href="#dashboard">Dashboard</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="/dashboard.html" class="btn btn-primary btn-sm">Sign In</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#cta" class="btn btn-primary btn-sm">Get Started</a>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu-overlay" id="mobileOverlay" onclick="toggleMobileMenu()"></div>
+  <div class="mobile-menu" id="mobileMenu">
+    <ul class="mobile-nav-links">
+      <li><a href="#features" class="mobile-nav-link" onclick="toggleMobileMenu()">Features</a></li>
+      <li><a href="#testimonials" class="mobile-nav-link" onclick="toggleMobileMenu()">Testimonials</a></li>
+      <li><a href="#dashboard" class="mobile-nav-link" onclick="toggleMobileMenu()">Dashboard</a></li>
+      <li><a href="#pricing" class="mobile-nav-link" onclick="toggleMobileMenu()">Pricing</a></li>
+      <li><a href="/dashboard.html" class="mobile-nav-link" onclick="toggleMobileMenu()">Sign In</a></li>
+    </ul>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          Powered by Ultimotrading Ltd
+        </div>
+        <h1 class="hero-title">
+          <span class="title-line">Your AI Sales Agent</span>
+          <span class="title-line brand-gradient">for African Markets</span>
+        </h1>
+        <p class="hero-description">
+          Transform your sales pipeline with intelligent lead generation, personalized outreach,
+          and automated campaigns built specifically for East Africa's unique business landscape.
+        </p>
+        <div class="hero-cta">
+          <a href="/dashboard.html" class="btn btn-secondary btn-xl">
+            Explore Demo
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </a>
+          <a href="#features" class="btn btn-outline btn-xl">Learn More</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="preview-card">
+          <div class="preview-header">
+            <div class="preview-avatar">SB</div>
+            <div class="preview-info">
+              <div class="preview-title">SokoBot AI</div>
+              <div class="preview-status">
+                <span class="status-dot"></span>
+                Online - Ready to assist
+              </div>
+            </div>
+          </div>
+          <div class="chat-preview">
+            <div class="message ai">
+              <div class="message-avatar">AI</div>
+              <div class="message-bubble">
+                <strong>Ready to help!</strong><br>
+                I can draft outreach emails in Swahili, analyze Nairobi manufacturing trends, or score your leads.
+              </div>
+            </div>
+            <div class="message user">
+              <div class="message-avatar">YOU</div>
+              <div class="message-bubble">
+                Write a personalized SMS in Swahili for a potential textile buyer in Mombasa.
+              </div>
+            </div>
+            <div class="message ai">
+              <div class="message-avatar">AI</div>
+              <div class="message-bubble">
+                <em>Drafting message...</em>
+                <div style="margin-top: var(--space-3); padding: var(--space-4); background: rgba(14, 165, 233, 0.08); border-left: 3px solid var(--color-primary-500); border-radius: var(--radius-md); font-family: var(--font-mono); font-size: var(--text-sm); line-height: var(--leading-relaxed);">
+                  "Habari! Samahani kama hatujateleza. Tunashukuru kwa kunionyesha kuhusu bidhaa zetu za nguo. Tungependa kukutana nawe kwa majadiliano zaidi."
+                </div>
+                <div style="margin-top: var(--space-3); display: flex; gap: var(--space-2);">
+                  <button class="btn btn-primary btn-xs">Send</button>
+                  <button class="btn btn-ghost btn-xs">Edit</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Social Proof Bar -->
+  <section class="stats-bar" id="stats">
+    <div class="stats-grid">
+      <div class="stat-card stagger-item">
+        <div class="stat-value">3×</div>
+        <div class="stat-desc">More Leads</div>
+      </div>
+      <div class="stat-card stagger-item">
+        <div class="stat-value">60%</div>
+        <div class="stat-desc">Faster Outreach</div>
+      </div>
+      <div class="stat-card stagger-item">
+        <div class="stat-value">10k+</div>
+        <div class="stat-desc">Businesses Trust Us</div>
+      </div>
+      <div class="stat-card stagger-item">
+        <div class="stat-value">98%</div>
+        <div class="stat-desc">Satisfaction</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features section" id="features">
+    <div class="section-header">
+      <span class="section-label">Features</span>
+      <h2 class="section-title">Everything You Need to Sell Smarter</h2>
+      <p class="section-description">
+        A comprehensive AI-powered platform designed to streamline your entire sales process,
+        from lead capture to closing deals.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <!-- Feature 1 -->
+      <div class="feature-card stagger-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <h3 class="feature-title">AI Sales Agent</h3>
+        <p class="feature-description">
+          SokoBot understands local context, languages, and business etiquette. Draft perfect outreach,
+          respond to leads, and nurture relationships automatically.
+        </p>
+        <a href="/sokoBot.html" class="feature-link">
+          Meet SokoBot
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="feature-card stagger-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <h3 class="feature-title">Lead Management</h3>
+        <p class="feature-description">
+          Capture, score, and prioritize leads with AI-powered insights. Visual pipeline management
+          ensures no opportunity slips through.
+        </p>
+        <a href="/dashboard.html" class="feature-link">
+          View Pipeline
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="feature-card stagger-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+        </div>
+        <h3 class="feature-title">Campaign Builder</h3>
+        <p class="feature-description">
+          Create multi-channel campaigns across SMS, email, and social media. Use localized
+          templates tailored for East African markets.
+        </p>
+        <a href="/dashboard.html" class="feature-link">
+          Build Campaign
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="feature-card stagger-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+        </div>
+        <h3 class="feature-title">Sales Analytics</h3>
+        <p class="feature-description">
+          Real-time dashboards with conversion rates, revenue forecasts, and team performance metrics.
+          Make data-driven decisions.
+        </p>
+        <a href="/dashboard.html" class="feature-link">
+          View Analytics
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="feature-card stagger-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <h3 class="feature-title">Geo-Targeted Leads</h3>
+        <p class="feature-description">
+          Target specific regions, cities, or neighborhoods. Optimize for local market conditions
+          and cultural nuances across East Africa.
+        </p>
+        <a href="/dashboard.html" class="feature-link">
+          Explore Map
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Feature 6 -->
+      <div class="feature-card stagger-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <h3 class="feature-title">Enterprise Security</h3>
+        <p class="feature-description">
+          Bank-grade encryption, SOC 2 compliance, and data residency options. Your sales data
+          stays secure and compliant with local regulations.
+        </p>
+        <a href="#" class="feature-link">
+          Learn About Security
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard Preview Teaser -->
+  <section class="section" id="dashboard">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Preview</span>
+        <h2 class="section-title">Your Sales Command Center</h2>
+        <p class="section-description">
+          A unified dashboard that gives you complete visibility into your sales pipeline,
+          campaign performance, and team productivity—all in real-time.
+        </p>
+      </div>
+      <div class="preview-card stagger-item">
+        <div class="mockup-header">
+          <div class="mockup-dot"></div>
+          <div class="mockup-dot"></div>
+          <div class="mockup-dot"></div>
+        </div>
+        <div class="dashboard-mockup" style="padding: var(--space-4);">
+          <!-- Simulated dashboard preview -->
+          <div style="display: grid; grid-template-columns: 180px 1fr; gap: var(--space-4); min-height: 300px;">
+            <div style="background: var(--color-slate-50); border-radius: var(--radius-lg); padding: var(--space-3);">
+              <div style="height: 10px; width: 80%; background: var(--color-slate-200); border-radius: 4px; margin-bottom: var(--space-4);"></div>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="height: 8px; width: 100%; background: var(--color-slate-200); border-radius: 2px;"></div>
+                <div style="height: 8px; width: 100%; background: var(--color-slate-200); border-radius: 2px;"></div>
+                <div style="height: 8px; width: 70%; background: var(--color-slate-200); border-radius: 2px;"></div>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3);">
+              <div style="background: var(--color-slate-100); border-radius: var(--radius-lg); padding: var(--space-4); grid-row: span 2;"></div>
+              <div style="background: var(--color-slate-100); border-radius: var(--radius-lg); padding: var(--space-4);"></div>
+              <div style="background: var(--color-slate-100); border-radius: var(--radius-lg); padding: var(--space-4);"></div>
+              <div style="background: var(--color-slate-100); border-radius: var(--radius-lg); padding: var(--space-4); grid-column: span 2;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: var(--space-8);">
+        <a href="/dashboard.html" class="btn btn-tertiary btn-xl">Access Dashboard</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="testimonials section" id="testimonials">
+    <div class="section-header">
+      <span class="section-label">Testimonials</span>
+      <h2 class="section-title">Trusted by Leaders Across East Africa</h2>
+      <p class="section-description">
+        See how businesses are achieving remarkable growth with Sokogate AI's intelligent sales automation.
+      </p>
+    </div>
+
+    <div class="testimonials-grid">
+      <!-- Testimonial 1 -->
+      <div class="testimonial-card stagger-item">
+        <p class="testimonial-quote">
+          SokoBot transformed our lead generation. Within 3 months, we increased qualified leads
+          by 250% and reduced our sales cycle dramatically. The Swahili outreach feature is a game-changer.
+        </p>
+        <div class="testimonial-author">
+          <div class="author-avatar">AO</div>
+          <div class="author-info">
+            <div class="author-name">Amara Osei</div>
+            <div class="author-role">Head of Sales</div>
+            <div class="author-company">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              Osei Manufacturing Ltd
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 2 -->
+      <div class="testimonial-card stagger-item">
+        <p class="testimonial-quote">
+          As a startup, we needed to maximize every customer interaction. SokoBot's AI understands
+          our market perfectly. The automated follow-ups feel personal and have doubled our conversion rates.
+        </p>
+        <div class="testimonial-author">
+          <div class="author-avatar">FH</div>
+          <div class="author-info">
+            <div class="author-name">Fatuma Hassan</div>
+            <div class="author-role">Founder & CEO</div>
+            <div class="author-company">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              Zawadi Tech Solutions
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 3 -->
+      <div class="testimonial-card stagger-item">
+        <p class="testimonial-quote">
+          The analytics dashboard gives us unprecedented visibility into our agricultural supply chain.
+          We've optimized our distribution network and increased revenue by 40% in six months.
+        </p>
+        <div class="testimonial-author">
+          <div class="author-avatar">DK</div>
+          <div class="author-info">
+            <div class="author-name">David Kimani</div>
+            <div class="author-role">Operations Director</div>
+            <div class="author-company">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              AgroConnect Kenya
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section" id="cta">
+    <div class="cta-container">
+      <h2 class="cta-title">Ready to Transform Your Sales?</h2>
+      <p class="cta-description">
+        Join 10,000+ businesses already using Sokogate AI to accelerate growth across East Africa.
+      </p>
+      <div class="cta-buttons">
+        <a href="/dashboard.html" class="btn btn-secondary btn-xl">Start Free Trial</a>
+        <a href="#" class="btn btn-outline-light btn-xl">Schedule Demo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="nav-logo">
+          <div class="logo-icon" style="width: 36px; height: 36px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="logo-text" style="color: var(--color-slate-100);">Soko<span>gate</span></div>
+        </a>
+        <p>
+          Empowering East African businesses with intelligent sales automation.
+          Built by Ultimotrading Ltd.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Product</h4>
+        <ul class="footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="/sokoBot.html">SokoBot AI</a></li>
+          <li><a href="/dashboard.html">Dashboard</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Company</h4>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Support</h4>
+        <ul class="footer-links">
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copyright">
+        &copy; 2025 Sokogate AI. Powered by <a href="#" style="color: var(--color-primary-400);">Ultimotrading Ltd</a>.
+      </p>
+      <div class="footer-legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Navigation -->
+  <nav class="mobile-bottom-nav">
+    <a href="/" class="mobile-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span>Home</span>
+    </a>
+    <a href="#features" class="mobile-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="16" x2="12" y2="12"/>
+        <line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      <span>Features</span>
+    </a>
+    <a href="/dashboard.html" class="mobile-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <line x1="3" y1="9" x2="21" y2="9"/>
+        <line x1="9" y1="21" x2="9" y2="9"/>
+      </svg>
+      <span>Dashboard</span>
+    </a>
+    <a href="/sokoBot.html" class="mobile-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span>Chat</span>
+    </a>
+  </nav>
+
+  <!-- Scripts -->
+  <script>
+    function toggleMobileMenu() {
+      const overlay = document.getElementById('mobileOverlay');
+      const menu = document.getElementById('mobileMenu');
+      overlay.classList.toggle('open');
+      menu.classList.toggle('open');
+      document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+    }
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      const navbar = document.getElementById('navbar');
+      if (window.scrollY > 20) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Initialize
+    lucide.createIcons();
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

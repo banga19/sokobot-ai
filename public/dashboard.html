@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sokogate AI Dashboard - Sales Command Center</title>
+  <meta name="description" content="Complete sales dashboard with pipeline management, campaign builder, and real-time analytics for East African markets.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/css/design-tokens.css">
+  <link rel="stylesheet" href="/css/components.css">
+
+  <style>
+    /* ============================================
+       DASHBOARD - REDESIGNED
+       Clean, Data-Rich, Command Center Aesthetic
+       ============================================ */
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--color-slate-50);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Dashboard Layout */
+    .dashboard-app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--color-surface-1);
+      border-right: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      z-index: var(--z-fixed);
+      transition: transform var(--duration-normal) var(--ease-out-expo);
+    }
+
+    .sidebar.collapsed {
+      width: var(--sidebar-collapsed);
+    }
+
+    .sidebar-header {
+      height: var(--header-height);
+      padding: 0 var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      text-decoration: none;
+    }
+
+    .sidebar-toggle {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-slate-500);
+      transition: all var(--duration-quick);
+      background: transparent;
+    }
+
+    .sidebar-toggle:hover {
+      background: var(--color-slate-100);
+      color: var(--color-slate-700);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: var(--space-4) 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-section {
+      padding: 0 var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-widest);
+      color: var(--color-slate-500);
+      padding: var(--space-2);
+      margin-bottom: var(--space-1);
+    }
+
+    .sidebar.collapsed .nav-section-title {
+      display: none;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-3);
+      color: var(--color-slate-600);
+      font-weight: 500;
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      transition: all var(--duration-quick);
+      margin-bottom: 2px;
+    }
+
+    .nav-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 0;
+      background: var(--color-primary-500);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: height var(--duration-normal);
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-item:hover {
+      background: var(--color-slate-100);
+      color: var(--color-slate-900);
+    }
+
+    .nav-item.active {
+      background: var(--color-primary-50);
+      color: var(--color-primary-600);
+    }
+
+    .nav-item.active::before {
+      height: 24px;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: var(--space-4);
+      border-top: 1px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: background var(--duration-quick);
+    }
+
+    .user-profile:hover {
+      background: var(--color-slate-100);
+    }
+
+    .sidebar.collapsed .user-profile {
+      justify-content: center;
+      padding: var(--space-3);
+    }
+
+    .sidebar.collapsed .user-details {
+      display: none;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-lg);
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: var(--text-sm);
+      flex-shrink: 0;
+      box-shadow: var(--glow-primary);
+    }
+
+    .user-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: var(--text-sm);
+      color: var(--color-slate-900);
+    }
+
+    .user-role {
+      font-size: var(--text-xs);
+      color: var(--color-slate-500);
+    }
+
+    /* ============================================
+       MAIN CONTENT
+       ============================================ */
+    .main-content {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: margin-left var(--duration-normal) var(--ease-out-expo);
+    }
+
+    @media (max-width: 1023px) {
+      .main-content {
+        margin-left: 0;
+      }
+
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+    }
+
+    /* Topbar */
+    .topbar {
+      height: var(--header-height);
+      background: var(--color-surface-1);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-6);
+      position: sticky;
+      top: 0;
+      z-index: var(--z-sticky);
+      flex-shrink: 0;
+      transition: box-shadow var(--duration-quick);
+    }
+
+    .topbar.scrolled {
+      box-shadow: var(--elevation-2);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-lg);
+      align-items: center;
+      justify-content: center;
+      color: var(--color-slate-500);
+      background: transparent;
+    }
+
+    @media (max-width: 1023px) {
+      .mobile-menu-btn {
+        display: flex;
+      }
+    }
+
+    .mobile-menu-btn:hover {
+      background: var(--color-slate-100);
+      color: var(--color-slate-700);
+    }
+
+    .page-title {
+      font-size: var(--text-xl);
+      font-weight: 700;
+      color: var(--color-slate-900);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .search-box {
+      position: relative;
+      display: none;
+      width: 280px;
+    }
+
+    @media (min-width: 768px) {
+      .search-box {
+        display: block;
+      }
+    }
+
+    .search-input {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      padding-left: var(--space-10);
+      font-size: var(--text-sm);
+      font-weight: var(--font-regular);
+      color: var(--color-slate-900);
+      background: var(--color-slate-100);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-lg);
+      transition: all var(--duration-quick);
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: var(--color-surface-1);
+      border-color: var(--color-primary-400);
+      box-shadow: var(--glow-primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: var(--space-4);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-slate-400);
+      pointer-events: none;
+    }
+
+    .search-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ============================================
+       DASHBOARD CONTENT
+       ============================================ */
+    .dashboard-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-6);
+      background: var(--color-slate-50);
+    }
+
+    .view-container {
+      display: none;
+      animation: fadeIn 0.3s var(--ease-out-expo);
+    }
+
+    .view-container.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Stats Row - Bento Grid Inspired */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    @media (min-width: 768px) {
+      .stats-row {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--color-surface-1);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-5);
+      transition: all var(--duration-quick);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 0;
+      background: var(--gradient-primary);
+      transition: height var(--duration-normal);
+    }
+
+    .stat-card:hover::before {
+      height: 100%;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--card-hover-shadow);
+    }
+
+    .stat-icon-wrapper {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-xl);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-3);
+    }
+
+    .stat-icon-wrapper.sky {
+      background: var(--gradient-primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    .stat-icon-wrapper.coral {
+      background: var(--gradient-coral);
+      box-shadow: var(--glow-coral);
+    }
+
+    .stat-icon-wrapper.emerald {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    }
+
+    .stat-icon-wrapper.violet {
+      background: var(--gradient-violet);
+    }
+
+    .stat-icon-wrapper svg {
+      width: 24px;
+      height: 24px;
+      color: #fff;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: var(--text-4xl);
+      font-weight: 800;
+      color: var(--color-slate-900);
+      letter-spacing: var(--tracking-tight);
+      line-height: 1;
+      margin-bottom: var(--space-1);
+    }
+
+    .stat-label {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-slate-500);
+    }
+
+    .stat-trend {
+      position: absolute;
+      top: var(--space-4);
+      right: var(--space-4);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      color: var(--color-success-dark);
+      background: var(--color-success-light);
+      padding: 4px 8px;
+      border-radius: var(--radius-full);
+    }
+
+    .stat-trend.down {
+      color: var(--color-error-dark);
+      background: var(--color-error-light);
+    }
+
+    /* ============================================
+       PIPELINE VIEW
+       ============================================ */
+    .pipeline-section {
+      margin-bottom: var(--space-6);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-5);
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+
+    .section-title {
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      color: var(--color-slate-900);
+      margin: 0;
+    }
+
+    .section-actions {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    /* Kanban Board */
+    .pipeline-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+      overflow-x: auto;
+      padding-bottom: var(--space-4);
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .pipeline-board {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .pipeline-board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pipeline-column {
+      background: var(--color-slate-100);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-4);
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .column-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-3);
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .column-title {
+      font-weight: 700;
+      font-size: var(--text-sm);
+      color: var(--color-slate-700);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wide);
+    }
+
+    .column-count {
+      min-width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: var(--color-slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      color: var(--color-slate-600);
+    }
+
+    .column-header.active .column-count {
+      background: var(--color-primary-500);
+      color: #fff;
+    }
+
+    .column-header.warning .column-count {
+      background: var(--color-warning);
+      color: #0F172A;
+    }
+
+    .column-header.success .column-count {
+      background: var(--color-success);
+      color: #fff;
+    }
+
+    .leads-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    /* Lead Card */
+    .lead-card {
+      background: var(--color-surface-1);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-4);
+      cursor: grab;
+      transition: all var(--duration-quick);
+      position: relative;
+    }
+
+    .lead-card:hover {
+      box-shadow: var(--elevation-2);
+      transform: translateY(-2px);
+      border-color: var(--color-primary-200);
+    }
+
+    .lead-card.dragging {
+      opacity: 0.5;
+      transform: rotate(5deg);
+    }
+
+    .lead-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: var(--space-2);
+    }
+
+    .lead-company {
+      font-weight: 700;
+      font-size: var(--text-sm);
+      color: var(--color-slate-900);
+      line-height: 1.3;
+    }
+
+    .lead-score {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: var(--gradient-primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--glow-primary);
+    }
+
+    .lead-score.medium {
+      background: var(--gradient-amber);
+    }
+
+    .lead-score.low {
+      background: var(--color-slate-200);
+      color: var(--color-slate-600);
+    }
+
+    .lead-contact {
+      font-size: var(--text-xs);
+      color: var(--color-slate-500);
+      margin-bottom: var(--space-2);
+    }
+
+    .lead-meta {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .lead-tag {
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-slate-600);
+      background: var(--color-slate-100);
+      border-radius: var(--radius-sm);
+    }
+
+    /* ============================================
+       CAMPAIGNS VIEW
+       ============================================ */
+    .campaign-wizard {
+      background: var(--color-surface-1);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+
+    .wizard-steps {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin-bottom: var(--space-8);
+    }
+
+    .wizard-steps::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: var(--color-border);
+      z-index: 0;
+    }
+
+    .wizard-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-2);
+      position: relative;
+      z-index: 1;
+      background: var(--color-surface-1);
+      padding: 0 var(--space-4);
+    }
+
+    .step-number {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      background: var(--color-slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: var(--text-base);
+      color: var(--color-slate-500);
+      transition: all var(--duration-normal);
+      border: 3px solid var(--color-surface-1);
+    }
+
+    .wizard-step.active .step-number {
+      background: var(--gradient-primary);
+      color: #fff;
+      box-shadow: var(--glow-primary);
+    }
+
+    .wizard-step.completed .step-number {
+      background: var(--color-success);
+      color: #fff;
+    }
+
+    .step-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-slate-500);
+      transition: color var(--duration-quick);
+    }
+
+    .wizard-step.active .step-label {
+      color: var(--color-slate-900);
+    }
+
+    .wizard-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6);
+    }
+
+    @media (max-width: 768px) {
+      .wizard-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .campaign-form-title {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--color-slate-900);
+      margin-bottom: var(--space-4);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+    }
+
+    .input-group {
+      margin-bottom: var(--space-4);
+    }
+
+    .input-label {
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-slate-700);
+      margin-bottom: var(--space-2);
+    }
+
+    /* Data Table */
+    .data-table {
+      background: var(--color-surface-1);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--color-border);
+      overflow: hidden;
+      box-shadow: var(--elevation-0);
+    }
+
+    .data-table table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: var(--space-4) var(--space-5);
+      background: var(--color-slate-50);
+      font-weight: 600;
+      color: var(--color-slate-600);
+      border-bottom: 1px solid var(--color-border);
+      text-transform: uppercase;
+      font-size: var(--text-xs);
+      letter-spacing: var(--tracking-wide);
+    }
+
+    .data-table td {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-slate-700);
+    }
+
+    .data-table tr:hover {
+      background: var(--color-slate-50);
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ============================================
+       ANALYTICS VIEW
+       ============================================ */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-5);
+      margin-bottom: var(--space-6);
+    }
+
+    @media (min-width: 1024px) {
+      .analytics-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .chart-card {
+      background: var(--color-surface-1);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-5);
+      box-shadow: var(--elevation-0);
+      transition: all var(--duration-quick);
+    }
+
+    .chart-card:hover {
+      box-shadow: var(--elevation-3);
+      border-color: var(--color-primary-200);
+    }
+
+    .chart-card.wide {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 768px) {
+      .chart-card.wide {
+        grid-column: span 1;
+      }
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+    }
+
+    .chart-title {
+      font-weight: 700;
+      font-size: var(--text-base);
+      color: var(--color-slate-900);
+    }
+
+    .chart-period {
+      font-size: var(--text-xs);
+      color: var(--color-slate-500);
+      background: var(--color-slate-100);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-weight: 500;
+    }
+
+    /* Bar Chart */
+    .chart-area {
+      height: 200px;
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-2);
+      padding: var(--space-2) 0;
+    }
+
+    .chart-bar {
+      flex: 1;
+      background: var(--gradient-primary);
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      min-height: 4px;
+      transition: height var(--duration-base) var(--ease-out-expo);
+      position: relative;
+      opacity: 0.9;
+    }
+
+    .chart-bar:hover {
+      opacity: 1;
+    }
+
+    .chart-bar:hover::after {
+      content: attr(data-value);
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--color-slate-900);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: var(--radius-md);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .chart-bar-label {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      color: var(--color-slate-500);
+    }
+
+    /* Funnel Chart */
+    .funnel-chart {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-4) 0;
+    }
+
+    .funnel-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .funnel-label {
+      width: 90px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-slate-600);
+    }
+
+    .funnel-track {
+      flex: 1;
+      height: 20px;
+      background: var(--color-slate-200);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .funnel-fill {
+      height: 100%;
+      border-radius: var(--radius-sm);
+      transition: width var(--duration-base);
+    }
+
+    .funnel-value {
+      width: 50px;
+      text-align: right;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--color-slate-900);
+    }
+
+    /* ============================================
+       MOBILE NAVIGATION
+       ============================================ */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--color-surface-1);
+      border-top: 1px solid var(--color-border);
+      z-index: var(--z-fixed);
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (max-width: 1023px) {
+      .mobile-nav {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding-bottom: 60px;
+        height: 100vh;
+      }
+    }
+
+    .mobile-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-2);
+      color: var(--color-slate-400);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      text-decoration: none;
+      transition: color var(--duration-quick);
+    }
+
+    .mobile-nav-item.active {
+      color: var(--color-primary-600);
+    }
+
+    .mobile-nav-item svg {
+      width: 24px;
+      height: 24px;
+      transition: transform var(--duration-quick);
+    }
+
+    .mobile-nav-item:active svg {
+      transform: scale(0.9);
+    }
+
+    /* ============================================
+       UTILITIES
+       ============================================ */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: var(--color-slate-300);
+      border-radius: var(--radius-full);
+    }
+
+    .flex-space-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge-primary {
+      background: var(--color-primary-100);
+      color: var(--color-primary-700);
+    }
+
+    .badge-success {
+      background: var(--color-success-light);
+      color: var(--color-success-dark);
+    }
+
+    /* Mobile menu trigger */
+    .mobile-overlay {
+      display: none;
+    }
+
+    @media (max-width: 1023px) {
+      .mobile-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 998;
+        opacity: 0;
+        visibility: hidden;
+        transition: all var(--duration-normal);
+      }
+
+      .mobile-overlay.open {
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-app">
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="/" class="sidebar-logo">
+          <div class="logo-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="logo-text">Soko<span>gate</span></div>
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav thin-scroll">
+        <div class="nav-section">
+          <div class="nav-section-title">Main Menu</div>
+          <a href="#" class="nav-item active" data-view="pipeline" onclick="switchView('pipeline')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <line x1="3" y1="9" x2="21" y2="9"/>
+              <line x1="9" y1="21" x2="9" y2="9"/>
+            </svg>
+            <span class="nav-text">Pipeline</span>
+          </a>
+          <a href="#" class="nav-item" data-view="campaigns" onclick="switchView('campaigns')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <line x1="3" y1="9" x2="21" y2="9"/>
+              <line x1="9" y1="21" x2="9" y2="9"/>
+            </svg>
+            <span class="nav-text">Campaigns</span>
+          </a>
+          <a href="#" class="nav-item" data-view="analytics" onclick="switchView('analytics')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"/>
+              <line x1="12" y1="20" x2="12" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+            <span class="nav-text">Analytics</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Tools</div>
+          <a href="/sokoBot.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="nav-text">SokoBot AI</span>
+          </a>
+          <a href="#" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span class="nav-text">Leads</span>
+          </a>
+          <a href="#" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22 6 12 13 2 6"/>
+            </svg>
+            <span class="nav-text">Templates</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">JS</div>
+          <div class="user-details">
+            <div class="user-name">John Smith</div>
+            <div class="user-role">Sales Manager</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Open menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div class="breadcrumbs">
+            <span style="font-weight: 600; color: var(--color-slate-900);">Dashboard</span>
+            <span class="breadcrumb-separator">/</span>
+            <span id="currentView" style="color: var(--color-slate-500);">Pipeline</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" class="search-input" placeholder="Search leads, campaigns...">
+          </div>
+
+          <button class="icon-btn" title="Notifications">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notification-badge"></span>
+          </button>
+          <button class="icon-btn" title="Settings">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <div class="dashboard-content">
+        <!-- PIPELINE VIEW -->
+        <div class="view-container active" id="pipeline-view">
+          <!-- Stats Cards -->
+          <div class="stats-row">
+            <div class="stat-card stagger-item">
+              <div class="stat-icon-wrapper sky">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <div class="stat-value">156</div>
+              <div class="stat-label">Total Leads</div>
+              <div class="stat-trend">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                  <polyline points="17 6 23 6 23 12"/>
+                </svg>
+                +12%
+              </div>
+            </div>
+
+            <div class="stat-card stagger-item">
+              <div class="stat-icon-wrapper coral">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="1" x2="12" y2="23"/>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+              </div>
+              <div class="stat-value">KES 2.4M</div>
+              <div class="stat-label">Pipeline Value</div>
+              <div class="stat-trend">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                  <polyline points="17 6 23 6 23 12"/>
+                </svg>
+                +28%
+              </div>
+            </div>
+
+            <div class="stat-card stagger-item">
+              <div class="stat-icon-wrapper emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </div>
+              <div class="stat-value">42</div>
+              <div class="stat-label">Qualified</div>
+              <div class="stat-trend">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                  <polyline points="17 6 23 6 23 12"/>
+                </svg>
+                +8%
+              </div>
+            </div>
+
+            <div class="stat-card stagger-item">
+              <div class="stat-icon-wrapper violet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+              <div class="stat-value">18%</div>
+              <div class="stat-label">Conversion</div>
+              <div class="stat-trend down">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
+                  <polyline points="17 18 23 18 23 12"/>
+                </svg>
+                -2%
+              </div>
+            </div>
+          </div>
+
+          <!-- Pipeline Board -->
+          <div class="pipeline-section">
+            <div class="section-header">
+              <h2 class="section-title">Sales Pipeline</h2>
+              <div class="section-actions">
+                <button class="btn btn-outline btn-sm" onclick="addNewLead()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  Add Lead
+                </button>
+                <button class="btn btn-primary btn-sm">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  Export
+                </button>
+              </div>
+            </div>
+
+            <div class="pipeline-board">
+              <!-- Column: New -->
+              <div class="pipeline-column" data-status="new">
+                <div class="column-header active">
+                  <span class="column-title">New Leads</span>
+                  <span class="column-count">12</span>
+                </div>
+                <div class="leads-list">
+                  <div class="lead-card" draggable="true" data-lead-id="1">
+                    <div class="lead-header">
+                      <div class="lead-company">Akuri Textiles Ltd</div>
+                      <div class="lead-score medium">78</div>
+                    </div>
+                    <div class="lead-contact">James Mwangi</div>
+                    <div class="lead-meta">
+                      <span class="lead-tag">Textiles</span>
+                      <span class="lead-tag">Nairobi</span>
+                    </div>
+                  </div>
+                  <div class="lead-card" draggable="true" data-lead-id="2">
+                    <div class="lead-header">
+                      <div class="lead-company">KiliCool Refrigeration</div>
+                      <div class="lead-score">92</div>
+                    </div>
+                    <div class="lead-contact">Fatuma Juma</div>
+                    <div class="lead-meta">
+                      <span class="lead-tag">Manufacturing</span>
+                      <span class="lead-tag">Dar es Salaam</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Column: Contacted -->
+              <div class="pipeline-column" data-status="contacted">
+                <div class="column-header">
+                  <span class="column-title">Contacted</span>
+                  <span class="column-count">8</span>
+                </div>
+                <div class="leads-list">
+                  <div class="lead-card" draggable="true" data-lead-id="3">
+                    <div class="lead-header">
+                      <div class="lead-company">AgriLink Distributors</div>
+                      <div class="lead-score">85</div>
+                    </div>
+                    <div class="lead-contact">David Ochieng</div>
+                    <div class="lead-meta">
+                      <span class="lead-tag">Agriculture</span>
+                      <span class="lead-tag">Kisumu</span>
+                    </div>
+                  </div>
+                  <div class="lead-card" draggable="true" data-lead-id="4">
+                    <div class="lead-header">
+                      <div class="lead-company">Safex Logistics</div>
+                      <div class="lead-score low">65</div>
+                    </div>
+                    <div class="lead-contact">Peter Njoroge</div>
+                    <div class="lead-meta">
+                      <span class="lead-tag">Logistics</span>
+                      <span class="lead-tag">Kampala</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Column: Negotiation -->
+              <div class="pipeline-column" data-status="negotiation">
+                <div class="column-header warning">
+                  <span class="column-title">Negotiation</span>
+                  <span class="column-count">5</span>
+                </div>
+                <div class="leads-list">
+                  <div class="lead-card" draggable="true" data-lead-id="5">
+                    <div class="lead-header">
+                      <div class="lead-company">Tanzania Fresh Export</div>
+                      <div class="lead-score">94</div>
+                    </div>
+                    <div class="lead-contact">William Mkapa</div>
+                    <div class="lead-meta">
+                      <span class="lead-tag">Export</span>
+                      <span class="lead-tag">Arusha</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Column: Won -->
+              <div class="pipeline-column" data-status="won">
+                <div class="column-header success">
+                  <span class="column-title">Closed Won</span>
+                  <span class="column-count">3</span>
+                </div>
+                <div class="leads-list">
+                  <div class="lead-card" draggable="true" data-lead-id="6">
+                    <div class="lead-header">
+                      <div class="lead-company">Coastal Breeze Hotels</div>
+                      <div class="lead-score">88</div>
+                    </div>
+                    <div class="lead-contact">Sarah Hassan</div>
+                    <div class="lead-meta">
+                      <span class="lead-tag">Hospitality</span>
+                      <span class="lead-tag">Mombasa</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CAMPAIGNS VIEW -->
+        <div class="view-container" id="campaigns-view">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-icon-wrapper sky">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </div>
+              <div class="stat-value">4</div>
+              <div class="stat-label">Active Campaigns</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-wrapper coral">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                  <polyline points="17 6 23 6 23 12"/>
+                </svg>
+              </div>
+              <div class="stat-value">12.5K</div>
+              <div class="stat-label">Messages Sent</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-wrapper emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </div>
+              <div class="stat-value">68%</div>
+              <div class="stat-label">Open Rate</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-wrapper violet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+              <div class="stat-value">3.2d</div>
+              <div class="stat-label">Avg. Response</div>
+            </div>
+          </div>
+
+          <div class="campaign-wizard">
+            <div class="section-header">
+              <h2 class="section-title">Campaign Builder</h2>
+            </div>
+
+            <div class="wizard-steps">
+              <div class="wizard-step active">
+                <div class="step-number">1</div>
+                <div class="step-label">Audience</div>
+              </div>
+              <div class="wizard-step completed">
+                <div class="step-number">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <div class="step-label">Channels</div>
+              </div>
+              <div class="wizard-step completed">
+                <div class="step-number">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <div class="step-label">Content</div>
+              </div>
+              <div class="wizard-step">
+                <div class="step-number">4</div>
+                <div class="step-label">Launch</div>
+              </div>
+            </div>
+
+            <div class="wizard-content">
+              <div class="campaign-creation">
+                <h3 class="campaign-form-title">Create Campaign</h3>
+                <div class="form-row">
+                  <div class="input-group">
+                    <label class="input-label">Campaign Name</label>
+                    <input type="text" class="input" value="Q4 Textile Outreach - Nairobi">
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label">Objective</label>
+                    <select class="input select">
+                      <option>Generate Leads</option>
+                      <option>Nurture Existing</option>
+                      <option>Re-engage cold leads</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="input-group">
+                    <label class="input-label">Target Industry</label>
+                    <select class="input select">
+                      <option>Textile & Apparel</option>
+                      <option>Manufacturing</option>
+                      <option>Agriculture</option>
+                      <option>Technology</option>
+                    </select>
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label">Target Region</label>
+                    <select class="input select">
+                      <option>Nairobi County</option>
+                      <option>Coast Region</option>
+                      <option>Lake Region</option>
+                      <option>All East Africa</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-lg" style="width: 100%; margin-top: var(--space-4);">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="16"/>
+                    <line x1="8" y1="12" x2="16" y2="12"/>
+                  </svg>
+                  Create Campaign
+                </button>
+              </div>
+
+              <div class="campaign-list">
+                <h3 class="campaign-form-title">Active Campaigns</h3>
+                <div class="data-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Campaign</th>
+                        <th>Status</th>
+                        <th>Sent</th>
+                        <th>Open Rate</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          <div style="font-weight: 600;">Textile Suppliers Q4</div>
+                          <div style="font-size: var(--text-xs); color: var(--color-slate-500);">SMS + Email</div>
+                        </td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td>4,521</td>
+                        <td>72%</td>
+                        <td><button class="btn btn-ghost btn-sm">Manage</button></td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <div style="font-weight: 600;">Kisumu Agricultural</div>
+                          <div style="font-size: var(--text-xs); color: var(--color-slate-500);">Email Only</div>
+                        </td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td>2,340</td>
+                        <td>64%</td>
+                        <td><button class="btn btn-ghost btn-sm">Manage</button></td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <div style="font-weight: 600;">Mombasa Trade</div>
+                          <div style="font-size: var(--text-xs); color: var(--color-slate-500);">Draft</div>
+                        </td>
+                        <td><span class="badge badge-warning">Draft</span></td>
+                        <td>0</td>
+                        <td>-</td>
+                        <td><button class="btn btn-ghost btn-sm">Edit</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ANALYTICS VIEW -->
+        <div class="view-container" id="analytics-view">
+          <div class="analytics-grid">
+            <!-- Revenue Chart (wide) -->
+            <div class="chart-card wide stagger-item">
+              <div class="chart-header">
+                <h3 class="chart-title">Revenue Forecast</h3>
+                <span class="chart-period">Last 6 months</span>
+              </div>
+              <div class="chart-area" id="revenueChart">
+                <!-- Bars injected by JS -->
+              </div>
+            </div>
+
+            <!-- Lead Sources Doughnut -->
+            <div class="chart-card stagger-item">
+              <div class="chart-header">
+                <h3 class="chart-title">Lead Sources</h3>
+              </div>
+              <div style="height: 200px; display: flex; align-items: center; justify-content: center; position: relative;">
+                <canvas id="leadSourcesChart" width="160" height="160"></canvas>
+              </div>
+            </div>
+
+            <!-- Conversion Funnel -->
+            <div class="chart-card stagger-item">
+              <div class="chart-header">
+                <h3 class="chart-title">Conversion Funnel</h3>
+              </div>
+              <div class="funnel-chart">
+                <div class="funnel-bar">
+                  <span class="funnel-label">Visitors</span>
+                  <div class="funnel-track">
+                    <div class="funnel-fill" style="width: 100%; background: var(--color-primary-500);"></div>
+                  </div>
+                  <span class="funnel-value">10,234</span>
+                </div>
+                <div class="funnel-bar">
+                  <span class="funnel-label">Leads</span>
+                  <div class="funnel-track">
+                    <div class="funnel-fill" style="width: 68%; background: var(--gradient-amber);"></div>
+                  </div>
+                  <span class="funnel-value">6,956</span>
+                </div>
+                <div class="funnel-bar">
+                  <span class="funnel-label">Qualified</span>
+                  <div class="funnel-track">
+                    <div class="funnel-fill" style="width: 42%; background: var(--gradient-coral);"></div>
+                  </div>
+                  <span class="funnel-value">2,915</span>
+                </div>
+                <div class="funnel-bar">
+                  <span class="funnel-label">Closed</span>
+                  <div class="funnel-track">
+                    <div class="funnel-fill" style="width: 18%; background: var(--color-success);"></div>
+                  </div>
+                  <span class="funnel-value">524</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top Channels -->
+            <div class="chart-card stagger-item">
+              <div class="chart-header">
+                <h3 class="chart-title">Top Channels</h3>
+              </div>
+              <div style="padding: var(--space-4);">
+                <div class="funnel-bar">
+                  <div style="display: flex; align-items: center; gap: var(--space-2);">
+                    <div style="width: 12px; height: 12px; background: var(--gradient-primary); border-radius: 2px;"></div>
+                    <span style="font-size: var(--text-sm); color: var(--color-slate-600);">SMS</span>
+                  </div>
+                  <span style="font-weight: 700;">45%</span>
+                </div>
+                <div class="funnel-bar">
+                  <div style="display: flex; align-items: center; gap: var(--space-2);">
+                    <div style="width: 12px; height: 12px; background: var(--color-success); border-radius: 2px;"></div>
+                    <span style="font-size: var(--text-sm); color: var(--color-slate-600);">Email</span>
+                  </div>
+                  <span style="font-weight: 700;">32%</span>
+                </div>
+                <div class="funnel-bar">
+                  <div style="display: flex; align-items: center; gap: var(--space-2);">
+                    <div style="width: 12px; height: 12px; background: var(--color-info); border-radius: 2px;"></div>
+                    <span style="font-size: var(--text-sm); color: var(--color-slate-600);">Social</span>
+                  </div>
+                  <span style="font-weight: 700;">18%</span>
+                </div>
+                <div class="funnel-bar">
+                  <div style="display: flex; align-items: center; gap: var(--space-2);">
+                    <div style="width: 12px; height: 12px; background: var(--color-slate-300); border-radius: 2px;"></div>
+                    <span style="font-size: var(--text-sm); color: var(--color-slate-600);">Direct</span>
+                  </div>
+                  <span style="font-weight: 700;">5%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campaign Performance Table -->
+          <div class="data-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Campaign</th>
+                  <th>Status</th>
+                  <th>Audience</th>
+                  <th>Sent</th>
+                  <th>Open Rate</th>
+                  <th>Conversions</th>
+                  <th>Revenue</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div style="font-weight: 600;">Nairobi Textile Q4</div>
+                    <div style="font-size: var(--text-xs); color: var(--color-slate-500);">Launched Nov 15, 2025</div>
+                  </td>
+                  <td><span class="badge badge-success">Active</span></td>
+                  <td>2,450</td>
+                  <td>2,450</td>
+                  <td>72%</td>
+                  <td>48</td>
+                  <td><strong>KES 1.2M</strong></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="font-weight: 600;">AgriLink Follow-up</div>
+                    <div style="font-size: var(--text-xs); color: var(--color-slate-500);">Launched Nov 10, 2025</div>
+                  </td>
+                  <td><span class="badge badge-success">Active</span></td>
+                  <td>1,800</td>
+                  <td>1,623</td>
+                  <td>64%</td>
+                  <td>31</td>
+                  <td><strong>KES 780K</strong></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="font-weight: 600;">Mombasa Trade Show</div>
+                    <div style="font-size: var(--text-xs); color: var(--color-slate-500);">Dec 1 - Dec 15, 2025</div>
+                  </td>
+                  <td><span class="badge badge-warning">Scheduled</span></td>
+                  <td>3,200</td>
+                  <td>0</td>
+                  <td>-</td>
+                  <td>0</td>
+                  <td>-</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav">
+      <a href="/" class="mobile-nav-item" onclick="switchView('pipeline')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </a>
+      <a href="#campaigns" class="mobile-nav-item" onclick="switchView('campaigns')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="9" y1="21" x2="9" y2="9"/>
+        </svg>
+        <span>Campaigns</span>
+      </a>
+      <a href="#analytics" class="mobile-nav-item" onclick="switchView('analytics')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        <span>Analytics</span>
+      </a>
+      <a href="/sokoBot.html" class="mobile-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Chat</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

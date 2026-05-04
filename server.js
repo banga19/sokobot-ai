@@ -11,6 +11,9 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
+// Serve static files from public directory
+app.use(express.static('public'));
+
 // In-memory lead store
 let leads = [];
 
@@ -92,6 +95,11 @@ app.get('/api/analytics', (req, res) => {
 // Health check
 app.get('/health', (req, res) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
+});
+
+// Serve landing page at root
+app.get('/', (req, res) => {
+  res.sendFile(__dirname + '/public/index.html');
 });
 
 // Start server
