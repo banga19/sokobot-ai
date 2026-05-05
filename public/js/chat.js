@@ -13,6 +13,8 @@ class SokoBotChat {
     this.suggestions = document.getElementById('suggestions');
     this.currentLanguage = 'en';
     this.isTyping = false;
+    this.sessionId = 'session_' + Date.now();
+    this.conversationHistory = [];
 
     this.init();
   }
@@ -51,6 +53,7 @@ class SokoBotChat {
 
     // Add user message
     this.addMessage(text, 'user');
+    this.conversationHistory.push({ role: 'user', content: text });
 
     // Hide suggestions
     this.hideSuggestions();
@@ -58,12 +61,51 @@ class SokoBotChat {
     // Show typing indicator
     this.showTyping();
 
-    // Simulate AI response delay
-    const response = await this.generateResponse(text);
+    try {
+      // Call AI agent backend
+      const response = await fetch('/api/ai-agent/process-message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: text,
+          sessionId: this.sessionId,
+          leadContext: { messages: this.conversationHistory }
+        })
+      });
 
-    // Remove typing, add AI response
-    this.hideTyping();
-    this.addMessage(response.text, 'ai', response.outputs);
+      if (!response.ok) throw new Error('AI request failed');
+      const data = await response.json();
+
+      // Add AI response to conversation history
+      this.conversationHistory.push({ role: 'assistant', content: data.response });
+
+      // Build output cards if lead data present
+      const outputs = [];
+      if (data.leadInfo || data.score !== undefined) {
+        const factors = [];
+        if (data.leadInfo) {
+          if (data.leadInfo.email) factors.push('Email provided');
+          if (data.leadInfo.phone) factors.push('Phone provided');
+          if (data.leadInfo.name) factors.push('Name identified');
+          if (data.leadInfo.company) factors.push('Company identified');
+        }
+        if (data.intent) factors.push(`Intent: ${data.intent}`);
+        outputs.push({
+          type: 'lead_score',
+          title: 'Lead Score Analysis',
+          score: data.score,
+          factors: factors.length ? factors : ['Analyzed from conversation']
+        });
+      }
+
+      // Remove typing, add AI response
+      this.hideTyping();
+      this.addMessage(data.response, 'ai', outputs);
+    } catch (error) {
+      console.error('AI error:', error);
+      this.hideTyping();
+      this.addMessage(this.getLocalizedText('error_response'), 'ai');
+    }
   }
 
   async generateResponse(userMessage) {
@@ -179,8 +221,9 @@ Best regards,
 
       swahili_response: "Nimeandika ujumbe wa Kiswahili kwa makusudi yako. Unaweza kukagua, kuhariri, na kutuma.",
 
-      generic_response: "I'm here to help with sales automation, lead generation, email/SMS drafting, market analysis, and campaign management. What specific task can I assist you with?"
-    };
+       generic_response: "I'm here to help with sales automation, lead generation, email/SMS drafting, market analysis, and campaign management. What specific task can I assist you with?",
+       error_response: "I'm sorry, I'm having trouble connecting. Please try again."
+     };
 
     const sw = {
       email_response: "Nimeandika barua pepe kwa ajili yako. Unaweza kukagua, kuhariri, na kutuma moja kwa moja hapa.",
@@ -210,8 +253,9 @@ Wako kwa heshima,
 
       swahili_response: "Nimeandika ujumbe wa Kiswahili kwa makusudi yako. Unaweza kukagua, kuhariri, na kutuma.",
 
-      generic_response: "Niko hapa kusaidia na uautomatikaji wa mauzo, utengenezaji wa wateja, kuandika barua pepe/SMS, uchambuzi wa soko, na usimamizi wa kampeni. Nini kazi maalum unaweza kunisaidia?"
-    };
+       generic_response: "Niko hapa kusaidia na uautomatikaji wa mauzo, utengenezaji wa wateja, kuandika barua pepe/SMS, uchambuzi wa soko, na usimamizi wa kampeni. Nini kazi maalum unaweza kunisaidia?",
+       error_response: "Samahani, kuna tatizo la muunganisho. Tafadhali jaribu tena."
+     };
 
     return (this.currentLanguage === 'sw' ? sw : en)[type] || en[type];
   }
@@ -244,24 +288,27 @@ Wako kwa heshima,
 
   renderOutput(output) {
     if (output.type === 'lead_score') {
+      const factorsHtml = output.factors && output.factors.length
+        ? `<div class="score-factors">${output.factors.join(' • ')}</div>`
+        : '';
       return `
         <div class="output-card">
           <div class="output-card-header">
-            <div class="output-card-label">
+            <div class="output-label">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                 <polyline points="22 4 12 14.01 9 11.01"/>
               </svg>
               ${output.title}
             </div>
-            <span class="context-card-type">Lead Score</span>
+            <span class="output-card-type">Lead Score</span>
           </div>
           <div class="output-card-body">
             <div class="lead-score-card">
               <div class="score-circle">${output.score}</div>
               <div class="score-details">
                 <div class="score-label">High Priority Lead</div>
-                <div class="score-factors">${output.factors.join(' • ')}</div>
+                ${factorsHtml}
               </div>
             </div>
           </div>
@@ -275,14 +322,16 @@ Wako kwa heshima,
       return `
         <div class="output-card">
           <div class="output-card-header">
-            <div class="output-card-label">
+            <div class="output-label">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
               </svg>
               ${output.title}
             </div>
-            <span class="context-card-type">${output.type.toUpperCase()}</span>
+            <span class="output-card-type">${output.type.toUpperCase()}</span>
+          </div>
+            <span class="output-card-type">${output.type.toUpperCase()}</span>
           </div>
           <div class="output-card-body">
             <div class="output-content">${this.escapeHtml(output.content || output.preview)}</div>

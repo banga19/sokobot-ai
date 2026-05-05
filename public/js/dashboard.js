@@ -9,37 +9,41 @@ class Dashboard {
   constructor() {
     this.currentView = 'pipeline';
     this.isSidebarCollapsed = false;
+    this.leads = [];
     this.init();
   }
 
   init() {
     this.bindEvents();
     this.initDragAndDrop();
+    this.fetchLeads();
+    this.fetchStats();
     this.renderCharts();
     this.updateActiveNav();
   }
 
   bindEvents() {
-    // Sidebar toggle
     const toggleBtn = document.querySelector('.sidebar-toggle');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => this.toggleSidebar());
     }
 
-    // Mobile menu
     const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
     if (mobileMenuBtn) {
       mobileMenuBtn.addEventListener('click', () => this.toggleSidebar());
     }
 
-    // Window resize
     window.addEventListener('resize', () => this.handleResize());
+
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => this.filterLeads(e.target.value));
+    }
   }
 
   toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
     sidebar.classList.toggle('open');
-    // On desktop, toggle collapsed state instead of mobile menu
     if (window.innerWidth >= 1024) {
       sidebar.classList.toggle('collapsed');
     }
@@ -55,7 +59,6 @@ class Dashboard {
   switchView(viewName) {
     this.currentView = viewName;
 
-    // Update view containers
     document.querySelectorAll('.view-container').forEach(el => {
       el.classList.remove('active');
     });
@@ -64,21 +67,17 @@ class Dashboard {
       targetView.classList.add('active');
     }
 
-    // Update breadcrumb
     const breadcrumb = document.getElementById('currentView');
     if (breadcrumb) {
       breadcrumb.textContent = viewName.charAt(0).toUpperCase() + viewName.slice(1);
     }
 
-    // Update navigation
     this.updateActiveNav();
 
-    // Close mobile menu if open
     if (window.innerWidth < 1024) {
       document.getElementById('sidebar').classList.remove('open');
     }
 
-    // Render charts if analytics view
     if (viewName === 'analytics') {
       setTimeout(() => this.renderCharts(), 100);
     }
@@ -94,21 +93,13 @@ class Dashboard {
     });
   }
 
-  // Drag and Drop for Pipeline
   initDragAndDrop() {
-    const cards = document.querySelectorAll('.lead-card');
+    this.initColumnDrops();
+    this.bindAllCards();
+  }
+
+  initColumnDrops() {
     const columns = document.querySelectorAll('.pipeline-column');
-
-    cards.forEach(card => {
-      card.addEventListener('dragstart', (e) => {
-        e.dataTransfer.setData('text/plain', card.dataset.leadId);
-        card.classList.add('dragging');
-      });
-
-      card.addEventListener('dragend', () => {
-        card.classList.remove('dragging');
-      });
-    });
 
     columns.forEach(column => {
       column.addEventListener('dragover', (e) => {
@@ -127,17 +118,113 @@ class Dashboard {
         const leadId = e.dataTransfer.getData('text/plain');
         const leadCard = document.querySelector(`[data-lead-id="${leadId}"]`);
         if (leadCard) {
-          column.querySelector('.leads-list')?.appendChild(leadCard);
-          this.updateColumnCounts();
-          this.showNotification('Lead moved successfully');
+          const list = column.querySelector('.leads-list');
+          if (list) {
+            list.appendChild(leadCard);
+            const lead = this.leads.find(l => l.id === leadId);
+            if (lead) {
+              const statusMap = {
+                'new': 'New',
+                'contacted': 'Contacted',
+                'negotiation': 'Negotiation',
+                'won': 'Closed Won'
+              };
+              lead.status = statusMap[column.dataset.status] || 'New';
+            }
+            this.updateColumnCounts();
+            this.showNotification('Lead moved successfully');
+          }
         }
       });
     });
   }
 
+  bindAllCards() {
+    document.querySelectorAll('.lead-card').forEach(card => this.bindCardEvents(card));
+  }
+
+  bindCardEvents(card) {
+    card.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', card.dataset.leadId);
+      card.classList.add('dragging');
+    });
+
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
+    });
+  }
+
+  escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  async fetchLeads() {
+    try {
+      const res = await fetch('/api/leads');
+      if (!res.ok) throw new Error('Failed to fetch leads');
+      this.leads = await res.json();
+      this.renderLeads();
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  renderLeads() {
+    document.querySelectorAll('.leads-list').forEach(list => list.innerHTML = '');
+
+    const statusMap = {
+      'New': 'new',
+      'Contacted': 'contacted',
+      'Negotiation': 'negotiation',
+      'Closed Won': 'won',
+      'Closed': 'won'
+    };
+
+    this.leads.forEach(lead => {
+      const columnId = statusMap[lead.status] || 'new';
+      const column = document.querySelector(`.pipeline-column[data-status="${columnId}"]`);
+      if (column) {
+        const card = this.createLeadCard(lead);
+        column.querySelector('.leads-list').appendChild(card);
+        this.bindCardEvents(card);
+      }
+    });
+
+    this.updateColumnCounts();
+  }
+
+  createLeadCard(lead) {
+    const div = document.createElement('div');
+    div.className = 'lead-card';
+    div.draggable = true;
+    div.dataset.leadId = lead.id;
+
+    const score = lead.score || 0;
+    const scoreClass = score >= 80 ? '' : score >= 60 ? 'medium' : 'low';
+    const scoreClassAttr = scoreClass ? ` ${scoreClass}` : '';
+
+    const intentTag = lead.intent || 'general';
+    const industryTag = lead.leadInfo && lead.leadInfo.industry ? lead.leadInfo.industry : (lead.leadInfo?.company || 'lead');
+
+    div.innerHTML = `
+      <div class="lead-header">
+        <div class="lead-company">${this.escapeHtml(lead.name || lead.company || 'Unknown')}</div>
+        <div class="lead-score${scoreClassAttr}">${score}</div>
+      </div>
+      <div class="lead-contact">${this.escapeHtml(lead.email || lead.phone || 'No contact')}</div>
+      <div class="lead-meta">
+        <span class="lead-tag">${this.escapeHtml(intentTag)}</span>
+        <span class="lead-tag">${this.escapeHtml(industryTag)}</span>
+      </div>
+    `;
+    return div;
+  }
+
   updateColumnCounts() {
     document.querySelectorAll('.pipeline-column').forEach(column => {
-      const count = column.querySelectorAll('.lead-card').length;
+      const count = column.querySelectorAll('.lead-card:not([style*="display: none"])').length;
       const countEl = column.querySelector('.column-count');
       if (countEl) {
         countEl.textContent = count;
@@ -145,7 +232,31 @@ class Dashboard {
     });
   }
 
-  // Chart Rendering
+  filterLeads(query) {
+    const lower = query.toLowerCase();
+    document.querySelectorAll('.lead-card').forEach(card => {
+      const company = card.querySelector('.lead-company').textContent.toLowerCase();
+      const contact = card.querySelector('.lead-contact').textContent.toLowerCase();
+      const match = company.includes(lower) || contact.includes(lower);
+      card.style.display = match ? '' : 'none';
+    });
+    this.updateColumnCounts();
+  }
+
+  async fetchStats() {
+    try {
+      const res = await fetch('/api/analytics');
+      if (!res.ok) throw new Error('Failed to fetch analytics');
+      const data = await res.json();
+      const cards = document.querySelectorAll('.stat-card');
+      if (cards[0]) cards[0].querySelector('.stat-value').textContent = data.totalLeads;
+      if (cards[2]) cards[2].querySelector('.stat-value').textContent = data.qualifiedLeads;
+      if (cards[3]) cards[3].querySelector('.stat-value').textContent = data.conversionRate + '%';
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
   renderCharts() {
     this.renderRevenueChart();
     this.renderDoughnutChart();
@@ -155,11 +266,10 @@ class Dashboard {
     const container = document.getElementById('revenueChart');
     if (!container) return;
 
-    // Clear existing
     container.innerHTML = '';
 
     const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
-    const values = [45, 58, 72, 64, 89, 95]; // in 10,000s
+    const values = [45, 58, 72, 64, 89, 95];
     const maxValue = Math.max(...values);
 
     months.forEach((month, i) => {
@@ -182,24 +292,22 @@ class Dashboard {
     });
   }
 
-   renderDoughnutChart() {
-     const canvas = document.getElementById('leadSourcesChart');
-     if (!canvas) return;
+  renderDoughnutChart() {
+    const canvas = document.getElementById('leadSourcesChart');
+    if (!canvas) return;
 
-     // Simple doughnut chart using canvas
-     const ctx = canvas.getContext('2d');
-     const centerX = canvas.width / 2;
-     const centerY = canvas.height / 2;
-     const radius = 70;
-     const innerRadius = 45;
+    const ctx = canvas.getContext('2d');
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = 70;
+    const innerRadius = 45;
 
-     // Colors from design system
-     const data = [
-       { value: 45, color: '#F59E0B', label: 'SMS' },      // Accent Amber
-       { value: 32, color: '#10B981', label: 'Email' },   // Success (matches)
-       { value: 18, color: '#0EA5E9', label: 'Social' },  // Primary Sky Blue
-       { value: 5, color: '#0F172A', label: 'Direct' }    // Slate 900
-     ];
+    const data = [
+      { value: 45, color: '#F59E0B', label: 'SMS' },
+      { value: 32, color: '#10B981', label: 'Email' },
+      { value: 18, color: '#0EA5E9', label: 'Social' },
+      { value: 5, color: '#0F172A', label: 'Direct' }
+    ];
 
     const total = data.reduce((sum, item) => sum + item.value, 0);
     let currentAngle = -Math.PI / 2;
@@ -217,15 +325,13 @@ class Dashboard {
       currentAngle += sliceAngle;
     });
 
-     // Add center text
-     ctx.fillStyle = '#1E293B';  // Slate 800 from design system
-     ctx.font = 'bold 16px Inter, sans-serif';
-     ctx.textAlign = 'center';
-     ctx.textBaseline = 'middle';
-     ctx.fillText('Sources', centerX, centerY);
+    ctx.fillStyle = '#1E293B';
+    ctx.font = 'bold 16px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Sources', centerX, centerY);
   }
 
-  // Notifications
   showNotification(message, type = 'success') {
     const toast = document.createElement('div');
     toast.style.cssText = `
@@ -263,25 +369,20 @@ function toggleSidebar() {
 
 function addNewLead() {
   dashboard.showNotification('Opening lead form...', 'info');
-  // In full implementation: open modal
 }
 
-// Initialize dashboard
 let dashboard;
 document.addEventListener('DOMContentLoaded', () => {
   dashboard = new Dashboard();
 });
 
-// Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
-  // Ctrl/Cmd + K to focus search
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
     e.preventDefault();
     const searchInput = document.querySelector('.search-input');
     if (searchInput) searchInput.focus();
   }
 
-  // Escape to close modals
   if (e.key === 'Escape') {
     // Close any open modals
   }

@@ -5,6 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SokoBot AI - Your Intelligent Sales Assistant</title>
   <meta name="description" content="Chat with SokoBot, your AI sales assistant. Draft emails, generate leads, analyze markets, and automate outreach for East Africa.">
+  <!-- Open Graph -->
+  <meta property="og:title" content="SokoBot AI - Intelligent Sales Assistant">
+  <meta property="og:description" content="Chat with SokoBot to draft emails, generate leads, analyze markets, and automate outreach.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sokogate.ai/sokoBot.html">
+  <!-- Canonical -->
+  <link rel="canonical" href="https://sokogate.ai/sokoBot.html">
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ChatBot",
+    "name": "SokoBot AI",
+    "description": "AI-powered sales assistant for East African markets.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Sokogate",
+      "url": "https://sokogate.ai"
+    },
+    "knowsAbout": ["Sales Automation", "Lead Generation", "Email Drafting", "SMS Messaging", "Market Analysis"]
+  }
+  </script>
+  <!-- Organization -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Sokogate",
+    "url": "https://sokogate.ai",
+    "logo": "https://sokogate.ai/logo.png",
+    "sameAs": [
+      "https://twitter.com/sokogate",
+      "https://linkedin.com/company/sokogate"
+    ]
+  }
+  </script>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -885,68 +921,32 @@
     }
 
     .typing-dot:nth-child(1) { animation-delay: 0s; }
-    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-
-    @keyframes typingBounce {
-      0%, 60%, 100% { transform: translateY(0); }
-      30% { transform: translateY(-4px); }
-    }
-
-    /* Empty State */
-    .empty-chat {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: var(--space-8);
-      text-align: center;
-    }
-
-    .empty-icon {
-      width: 120px;
-      height: 120px;
-      background: var(--gradient-primary);
-      border-radius: var(--radius-3xl);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: var(--space-6);
-      color: #fff;
-      box-shadow: var(--glow-primary);
-      opacity: 0.9;
-    }
-
-    .empty-title {
-      font-size: var(--text-2xl);
-      font-weight: 700;
-      color: var(--color-slate-900);
-      margin-bottom: var(--space-2);
-    }
-
-    .empty-description {
-      color: var(--color-slate-500);
-      max-width: 400px;
-    }
-
-    /* Mobile adjustments */
-    @media (max-width: 768px) {
-      .sidebar {
-        width: 100%;
-        max-width: 320px;
-      }
-
-      .message {
-        max-width: 90%;
-      }
-    }
-  </style>
+     .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+     .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+ 
+     @keyframes typingBounce {
+       0%, 60%, 100% { transform: translateY(0); }
+       30% { transform: translateY(-4px); }
+     }
++
++    /* Accessibility */
++    .visually-hidden {
++      position: absolute;
++      width: 1px;
++      height: 1px;
++      padding: 0;
++      margin: -1px;
++      overflow: hidden;
++      clip: rect(0, 0, 0, 0);
++      white-space: nowrap;
++      border: 0;
++    }
+   </style>
 </head>
 <body>
   <div class="app-container">
     <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="Chat context and history">
       <div class="sidebar-header">
         <div class="logo">
           <a href="/" class="logo-icon">
@@ -1042,7 +1042,7 @@
         </div>
 
         <!-- Quick Actions -->
-        <div class="quick-actions">
+         <div class="quick-actions" aria-label="Quick actions">
           <div class="context-label">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="9 11 12 14 22 4"/>
@@ -1085,7 +1085,7 @@
     </aside>
 
     <!-- Chat Area -->
-    <main class="chat-area">
+    <main class="chat-area" aria-label="Chat conversation">
       <!-- Header -->
       <header class="chat-header">
         <div class="chat-header-left">
@@ -1109,17 +1109,17 @@
         </div>
 
         <div class="chat-header-actions">
-          <div class="lang-toggle">
-            <button class="lang-btn active" id="langEn" onclick="setLanguage('en')">EN</button>
-            <button class="lang-btn" id="langSw" onclick="setLanguage('sw')">SW</button>
-          </div>
-          <button class="header-icon-btn" title="Clear chat" onclick="clearChat()">
+           <div class="lang-toggle" role="group" aria-label="Language selection">
+             <button class="lang-btn active" id="langEn" aria-pressed="true" onclick="setLanguage('en')">EN</button>
+             <button class="lang-btn" id="langSw" aria-pressed="false" onclick="setLanguage('sw')">SW</button>
+           </div>
+           <div class="header-icon-btn" title="Clear chat" aria-label="Clear chat" onclick="clearChat()">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="3 6 5 6 21 6"/>
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
             </svg>
           </button>
-          <button class="header-icon-btn" title="Export conversation">
+           <button class="header-icon-btn" title="Export conversation" aria-label="Export conversation" onclick="exportChat()">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="7 10 12 15 17 10"/>
@@ -1129,8 +1129,8 @@
         </div>
       </header>
 
-      <!-- Messages -->
-      <div class="messages-container" id="messages">
+       <!-- Messages -->
+       <div class="messages-container" id="messages" role="log" aria-live="polite">
         <!-- Welcome message -->
         <div class="message ai">
           <div class="message-avatar">AI</div>
@@ -1171,9 +1171,10 @@
         </div>
       </div>
 
-      <!-- Input -->
-      <div class="chat-input-container">
-        <div class="input-wrapper">
+       <!-- Input -->
+       <div class="chat-input-container">
+         <label for="messageInput" class="visually-hidden">Message input</label>
+         <div class="input-wrapper">
           <textarea
             class="chat-textarea"
             id="messageInput"
@@ -1182,7 +1183,7 @@
             onkeydown="handleKeyPress(event)"
             oninput="autoResize(this)"
           ></textarea>
-          <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+          <button class="send-btn" id="sendBtn" aria-label="Send message" onclick="sendMessage()" disabled>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="22" y1="2" x2="11" y2="13"/>
               <polygon points="22 2 15 22 11 13 2 9 22 2"/>
